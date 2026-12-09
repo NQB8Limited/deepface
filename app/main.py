@@ -38,6 +38,8 @@ class EmbedRequest(BaseModel):
     image_base64: str = Field(..., min_length=16)
     model_name: str = Field(default=DEFAULT_MODEL)
     detector_backend: str = Field(default=DEFAULT_DETECTOR)
+    reference_embedding: list[float] | None = Field(default=None, min_length=64)
+    continuity_threshold: float = Field(default=DEFAULT_COSINE_THRESHOLD, gt=0.0, lt=2.0)
 
 
 class EmbedResponse(BaseModel):
@@ -47,6 +49,8 @@ class EmbedResponse(BaseModel):
     model_name: str
     detector_backend: str
     reason: str | None = None
+    continuity_distance: float | None = None
+    continuity_verified: bool | None = None
 
 
 class VerifyRequest(BaseModel):
@@ -176,6 +180,12 @@ def liveness_and_embed(request: EmbedRequest) -> EmbedResponse:
             model_name=request.model_name,
             detector_backend=request.detector_backend,
         )
+        continuity_distance: float | None = None
+        continuity_verified: bool | None = None
+        if is_real and vector is not None and request.reference_embedding is not None:
+            continuity_distance = cosine_distance(vector, request.reference_embedding)
+            continuity_verified = continuity_distance <= request.continuity_threshold
+
         return EmbedResponse(
             is_real=is_real,
             anti_spoof_score=score,
@@ -183,6 +193,8 @@ def liveness_and_embed(request: EmbedRequest) -> EmbedResponse:
             model_name=request.model_name,
             detector_backend=request.detector_backend,
             reason=reason,
+            continuity_distance=continuity_distance,
+            continuity_verified=continuity_verified,
         )
     finally:
         del image
