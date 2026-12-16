@@ -132,6 +132,11 @@ def _run_liveness_and_embed(
             anti_spoofing=True,
         )
     except ValueError:
+        logger.exception(
+            "liveness extraction raised ValueError detector=%s model=%s",
+            detector_backend,
+            model_name,
+        )
         return False, None, None, "NO_SINGLE_FACE_DETECTED"
 
     if len(faces) != 1:
