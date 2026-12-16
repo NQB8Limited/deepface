@@ -17,6 +17,7 @@ DEFAULT_MODEL = os.getenv("DEEPFACE_MODEL_NAME", "ArcFace")
 DEFAULT_DETECTOR = os.getenv("DEEPFACE_DETECTOR_BACKEND", "retinaface")
 DEFAULT_COSINE_THRESHOLD = float(os.getenv("DEEPFACE_COSINE_THRESHOLD", "0.68"))
 
+logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("presence-sidecar")
 
 
@@ -210,6 +211,13 @@ def liveness_and_embed(request: EmbedRequest) -> EmbedResponse:
 )
 def liveness_and_verify(request: VerifyRequest) -> VerifyResponse:
     image = decode_image_in_memory(request.image_base64)
+    logger.info(
+        "liveness-verify frame shape=%s dtype=%s detector=%s model=%s",
+        getattr(image, "shape", None),
+        getattr(image, "dtype", None),
+        request.detector_backend,
+        request.model_name,
+    )
     try:
         is_real, score, vector, reason = _run_liveness_and_embed(
             image=image,
