@@ -1,0 +1,16 @@
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.32,<1.0
+pydantic>=2.9,<3.0
+deepface==0.0.93
+tf-keras==2.19.0
+tensorflow==2.19.0
+opencv-python-headless==4.10.0.84
+opencv-python==4.10.0.84
+opencv-contrib-python-headless==4.10.0.84
+retina-face==0.0.17
+numpy==1.26.4
+pandas==2.2.3
+pillow<11.0
+scipy<1.15
+pytest>=8.3,<9.0
+httpx>=0.27,<1.0

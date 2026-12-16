@@ -16,11 +16,17 @@ WORKDIR /srv/deepface
 ENV DEEPFACE_HOME=/opt/deepface
 RUN mkdir -p /opt/deepface
 
-COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+COPY requirements.lock ./
+RUN pip install --no-cache-dir -r requirements.lock
+
+# Fail the build if any native wheel was compiled against an incompatible
+# NumPy C-API — the production crash was a silent segfault at import time.
+RUN python -c "import numpy, cv2, pandas, tensorflow, deepface, retinaface; print('native import smoke OK')"
 
 COPY app ./app
 COPY tests ./tests
+
+RUN python -c "import app.main; print('app import smoke OK')"
 
 ENV PORT=8001
 EXPOSE 8001
