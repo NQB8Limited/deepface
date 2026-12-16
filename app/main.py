@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import binascii
 import hmac
+import logging
 import math
 import os
 from typing import Any
@@ -15,6 +16,8 @@ from pydantic import BaseModel, Field
 DEFAULT_MODEL = os.getenv("DEEPFACE_MODEL_NAME", "ArcFace")
 DEFAULT_DETECTOR = os.getenv("DEEPFACE_DETECTOR_BACKEND", "retinaface")
 DEFAULT_COSINE_THRESHOLD = float(os.getenv("DEEPFACE_COSINE_THRESHOLD", "0.68"))
+
+logger = logging.getLogger("presence-sidecar")
 
 
 def verify_internal_secret(
@@ -214,6 +217,12 @@ def liveness_and_verify(request: VerifyRequest) -> VerifyResponse:
             detector_backend=request.detector_backend,
         )
         if not is_real or vector is None:
+            logger.warning(
+                "liveness-verify rejected reason=%s antispoof_score=%s detector=%s",
+                reason or "LIVENESS_FAILED",
+                score,
+                request.detector_backend,
+            )
             return VerifyResponse(
                 is_real=False,
                 verified=False,
