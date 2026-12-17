@@ -17,11 +17,16 @@ ENV DEEPFACE_HOME=/opt/deepface
 RUN mkdir -p /opt/deepface
 
 COPY requirements.lock ./
+# MiniFASNet anti-spoofing requires torch, an optional deepface extra that is
+# not in the locked tree. CPU-only wheel from the PyTorch index keeps the image
+# free of multi-GB CUDA dependencies. Pinned pre-2.6 because torch 2.6 flipped
+# torch.load to weights_only=True, breaking legacy MiniFASNet checkpoints.
+RUN pip install --no-cache-dir torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
 RUN pip install --no-cache-dir -r requirements.lock
 
 # Fail the build if any native wheel was compiled against an incompatible
 # NumPy C-API — the production crash was a silent segfault at import time.
-RUN python -c "import numpy, cv2, pandas, tensorflow, deepface, retinaface; print('native import smoke OK')"
+RUN python -c "import numpy, cv2, pandas, tensorflow, deepface, retinaface, torch; print('native import smoke OK')"
 
 COPY app ./app
 COPY tests ./tests

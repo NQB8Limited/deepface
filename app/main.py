@@ -96,6 +96,19 @@ def decode_image_in_memory(payload: str) -> np.ndarray[Any, Any]:
             detail="Unable to decode image bytes.",
         )
 
+    # Detector inference cost on CPU scales badly with input size — a
+    # 1840px RetinaFace pass takes minutes while contributing nothing
+    # over a 1024px pass for the face sizes we accept. Cap the long edge.
+    height, width = image.shape[:2]
+    longest = max(height, width)
+    if longest > 1024:
+        scale = 1024 / longest
+        image = cv2.resize(
+            image,
+            (round(width * scale), round(height * scale)),
+            interpolation=cv2.INTER_AREA,
+        )
+
     return image
 
 
